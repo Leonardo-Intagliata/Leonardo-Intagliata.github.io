@@ -3,6 +3,15 @@
 /* Il sito usa sempre il tema scuro: le classi dark: si attivano con class="dark" su <html> */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Token di movimento: tutte le animazioni del sito usano questi valori.
+   La curva parte veloce e frena dolcemente, così l'apertura sembra immediata ma non brusca. */
+@theme {
+	--ease-uscita: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root {
+	--durata-breve: 200ms;
+}
+
 /* Sfondo del sito: un velo scuro leggero per la leggibilità + l'immagine ripetuta in verticale.
    sfondo-onde.webp è l'immagine originale seguita dalla sua copia capovolta,
    così ripetendosi non mostra mai una giunzione (scorrimento infinito). */

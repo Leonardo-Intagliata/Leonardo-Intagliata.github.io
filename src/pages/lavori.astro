@@ -7,20 +7,20 @@ import { profilo } from '../data/profilo';
 // stato: 'In sviluppo' | 'Completato' | 'In programma' | 'Privato'
 const progetti = [
 	{
+		titolo: 'Bussola · assistente documentale RAG',
+		stato: 'In sviluppo',
+		descrizione:
+			'Un assistente che risponde alle domande dei dipendenti di un\'azienda (fittizia) usando solo i documenti interni, citando le fonti e rispettando i permessi di ogni reparto. Le prime fasi sono completate: ricerca semantica, API con citazioni e test sui permessi. Ora lavoro al server MCP.',
+		tecnologie: ['Python', 'LangChain', 'FastAPI', 'PostgreSQL + pgvector', 'Ollama', 'Langflow', 'Docker'],
+		link: [],
+	},
+	{
 		titolo: 'Sito portfolio personale',
 		stato: 'Completato',
 		descrizione:
 			'Il sito che stai guardando: responsive, veloce e pubblicato su GitHub Pages con deploy automatico a ogni modifica.',
 		tecnologie: ['Astro', 'Tailwind CSS', 'GitHub Actions', 'GitHub Pages'],
 		link: [{ testo: 'Codice su GitHub', href: 'https://github.com/Leonardo-Intagliata/Leonardo-Intagliata.github.io' }],
-	},
-	{
-		titolo: 'Prossimo progetto: applicazione su Azure',
-		stato: 'In programma',
-		descrizione:
-			'Una piccola applicazione web con database gestito, pubblicata su Microsoft Azure con infrastruttura descritta in codice e pipeline CI/CD.',
-		tecnologie: ['Azure', 'Python', 'CI/CD'],
-		link: [],
 	},
 	{
 		titolo: 'Progetto di analisi dei mercati finanziari',
@@ -40,7 +40,7 @@ const coloreStato: Record<string, string> = {
 };
 ---
 
-<Layout title="Lavori · Leonardo Intagliata" description="I progetti di Leonardo Intagliata: Python, dati e cloud.">
+<Layout title="Lavori · Leonardo Intagliata" description="I progetti di Leonardo Intagliata: intelligenza artificiale, Python e dati.">
 	<main>
 		<PageHeader titolo="Lavori" sottotitolo="I progetti che ho realizzato e quelli che sto sviluppando." />
 
