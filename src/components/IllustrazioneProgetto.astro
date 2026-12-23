@@ -1,0 +1,62 @@
+---
+// Disegni astratti per i progetti privati: nessun dato reale, nessuna schermata.
+interface Props {
+	tipo: 'mercati' | 'clienti';
+}
+const { tipo } = Astro.props;
+
+// Mercati: [x, inizio corpo, altezza corpo, inizio ombra, altezza ombra, in salita]
+const candele: [number, number, number, number, number, boolean][] = [
+	[48, 190, 40, 172, 72, true], [96, 172, 34, 158, 66, true], [144, 176, 44, 160, 76, false],
+	[192, 188, 30, 170, 66, true], [240, 150, 46, 134, 78, true], [288, 128, 38, 108, 74, true],
+	[336, 134, 42, 118, 76, false], [384, 142, 34, 126, 68, true], [432, 108, 44, 90, 80, true],
+	[480, 84, 38, 66, 74, true], [528, 90, 36, 74, 70, false], [576, 62, 42, 44, 78, true],
+];
+
+// Clienti: isolati della mappa [x, y, larghezza, altezza] e punti [x, y, selezionato]
+const isolati: [number, number, number, number][] = [
+	[24, 24, 120, 76], [168, 24, 92, 76], [284, 24, 148, 76], [456, 24, 160, 76],
+	[24, 124, 84, 88], [132, 124, 128, 88], [284, 124, 148, 88], [456, 124, 72, 88], [552, 124, 64, 88],
+	[24, 236, 148, 60], [196, 236, 64, 60], [284, 236, 84, 60], [392, 236, 136, 60], [552, 236, 64, 60],
+];
+const punti: [number, number, boolean][] = [
+	[84, 62, false], [186, 58, false], [330, 52, true], [520, 66, false], [70, 170, false], [262, 170, true],
+	[358, 176, true], [512, 190, false], [110, 264, false], [326, 262, false], [420, 240, true], [584, 160, false],
+];
+---
+
+<svg viewBox="0 0 640 320" class="block h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+	<rect width="640" height="320" fill="#0b1226"></rect>
+	{
+		tipo === 'mercati' && (
+			<>
+				{[64, 128, 192, 256].map((y) => <line x1="0" x2="640" y1={y} y2={y} stroke="#1e293b" />)}
+				{candele.map(([x, y, h, oy, oh, su]) => (
+					<g stroke={su ? '#60a5fa' : '#64748b'} fill={su ? '#2563eb' : '#0b1226'} stroke-width="2">
+						<line x1={x + 10} x2={x + 10} y1={oy} y2={oy + oh} />
+						<rect x={x} y={y} width="20" height={h} rx="2" />
+					</g>
+				))}
+				<path d="M0 236C120 226 170 214 250 186S390 158 450 132 560 92 640 74" fill="none" stroke="#c4b5fd" stroke-width="2.5" stroke-dasharray="2 8" stroke-linecap="round" />
+			</>
+		)
+	}
+	{
+		tipo === 'clienti' && (
+			<>
+				{isolati.map(([x, y, w, h]) => <rect x={x} y={y} width={w} height={h} rx="6" fill="#131c35" stroke="#1e293b" />)}
+				<circle cx="344" cy="158" r="150" fill="#2563eb" fill-opacity=".1" stroke="#60a5fa" stroke-width="2" stroke-dasharray="6 8" />
+				{punti.map(([x, y, scelto]) =>
+					scelto ? (
+						<g>
+							<circle cx={x} cy={y} r="15" fill="#c4b5fd" fill-opacity=".2" />
+							<circle cx={x} cy={y} r="7" fill="#c4b5fd" />
+						</g>
+					) : (
+						<circle cx={x} cy={y} r="5" fill="#64748b" />
+					),
+				)}
+			</>
+		)
+	}
+</svg>

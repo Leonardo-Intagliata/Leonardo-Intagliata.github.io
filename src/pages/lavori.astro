@@ -1,82 +1,120 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { profilo } from '../data/profilo';
-
-// Progetti: aggiungine uno copiando un blocco { ... }
-// stato: 'In sviluppo' | 'Completato' | 'In programma' | 'Privato'
-const progetti = [
-	{
-		titolo: 'Bussola · assistente documentale RAG',
-		stato: 'In sviluppo',
-		descrizione:
-			'Un assistente che risponde alle domande dei dipendenti di un\'azienda (fittizia) usando solo i documenti interni, citando le fonti e rispettando i permessi di ogni reparto. Le prime fasi sono completate: ricerca semantica, API con citazioni e test sui permessi. Ora lavoro al server MCP.',
-		tecnologie: ['Python', 'LangChain', 'FastAPI', 'PostgreSQL + pgvector', 'Ollama', 'Langflow', 'Docker'],
-		link: [],
-	},
-	{
-		titolo: 'Sito portfolio personale',
-		stato: 'Completato',
-		descrizione:
-			'Il sito che stai guardando: responsive, veloce e pubblicato su GitHub Pages con deploy automatico a ogni modifica.',
-		tecnologie: ['Astro', 'Tailwind CSS', 'GitHub Actions', 'GitHub Pages'],
-		link: [{ testo: 'Codice su GitHub', href: 'https://github.com/Leonardo-Intagliata/Leonardo-Intagliata.github.io' }],
-	},
-	{
-		titolo: 'Progetto di analisi dei mercati finanziari',
-		stato: 'Privato',
-		descrizione:
-			'Progetto personale in Python sull\'analisi di dati finanziari. Il codice non è pubblico: ne parlo volentieri a un colloquio.',
-		tecnologie: ['Python', 'Analisi dati'],
-		link: [],
-	},
-];
-
-const coloreStato: Record<string, string> = {
-	'In sviluppo': 'border-amber-400/30 bg-amber-950 text-amber-300',
-	Completato: 'border-emerald-400/30 bg-emerald-950 text-emerald-300',
-	'In programma': 'border-slate-500/40 bg-slate-800 text-slate-300',
-	Privato: 'border-violet-400/30 bg-violet-950 text-violet-300',
-};
+import Icona from '../components/Icona.astro';
+import FinestraProgetto from '../components/FinestraProgetto.astro';
+import IllustrazioneProgetto from '../components/IllustrazioneProgetto.astro';
+import { progetti, coloreStato } from '../data/progetti';
 ---
 
 <Layout title="Lavori · Leonardo Intagliata" description="I progetti di Leonardo Intagliata: intelligenza artificiale, Python e dati.">
-	<main>
-		<PageHeader titolo="Lavori" sottotitolo="I progetti che ho realizzato e quelli che sto sviluppando." />
+	<!-- Senza JavaScript le finestre non si possono aprire: i dettagli si leggono in fondo alla pagina -->
+	<noscript>
+		<style is:inline>
+			dialog.finestra.finestra { display: block; position: static; max-height: none; height: auto; margin: 0 auto 2rem; }
+			dialog.finestra.finestra .chiudi { display: none; }
+		</style>
+	</noscript>
 
-		<section class="mx-auto grid max-w-5xl gap-6 px-4 pb-16 sm:px-6 md:grid-cols-2">
+	<main>
+		<PageHeader titolo="Lavori" sottotitolo="I progetti che ho realizzato e quelli che sto sviluppando. Aprine uno per vedere di cosa si tratta." />
+
+		<section class="mx-auto grid max-w-5xl gap-6 px-4 pb-16 sm:px-6 md:grid-cols-2" aria-label="Progetti">
 			{
-				progetti.map((p) => (
-					<article
-						class:list={[
-							'flex flex-col rounded-xl border p-6 backdrop-blur-sm',
-							p.stato === 'In programma'
-								? 'border-dashed border-slate-700 bg-slate-900/40'
-								: 'border-slate-800 bg-slate-900/70',
-						]}
-					>
-						<span class:list={['w-fit rounded-full border px-3 py-0.5 text-xs font-medium', coloreStato[p.stato]]}>
-							{p.stato}
-						</span>
-						<h2 class="mt-4 text-xl font-semibold">{p.titolo}</h2>
-						<p class="mt-3 flex-1 leading-relaxed text-slate-300">{p.descrizione}</p>
-						<ul class="mt-5 flex flex-wrap gap-2">
-							{p.tecnologie.map((t) => (
-								<li class="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200">{t}</li>
-							))}
-						</ul>
-						{p.link.length > 0 && (
-							<div class="mt-5 flex gap-4 text-sm font-semibold">
-								{p.link.map((l) => (
-									<a href={l.href} target="_blank" rel="noopener" class="text-blue-400 hover:underline">
-										{l.testo} →
+				progetti.map((p) => {
+					const copertina = p.immagini?.find((im) => !im.verticale);
+					return (
+						<article
+							class:list={[
+								'scheda group relative grid overflow-hidden rounded-xl border border-slate-800 bg-slate-950/80 transition-colors hover:border-blue-400/70',
+								p.largo && 'md:col-span-2',
+								p.largo && copertina && 'md:grid-cols-2',
+							]}
+						>
+							{(copertina || p.illustrazione) && (
+								<div class:list={['aspect-[2/1] overflow-hidden border-slate-800', p.largo ? 'border-b md:order-last md:aspect-auto md:border-b-0 md:border-l' : 'border-b']}>
+									{copertina ? (
+										<Image src={copertina.src} alt="" widths={[480, 800, 1000]} sizes="(min-width: 768px) 500px, 95vw" class="h-full w-full object-cover object-left-top" />
+									) : (
+										<IllustrazioneProgetto tipo={p.illustrazione!} />
+									)}
+								</div>
+							)}
+							<div class="flex flex-col items-start p-6 sm:p-8">
+								<span class:list={['rounded-full border px-3 py-0.5 text-sm font-medium', coloreStato[p.stato]]}>{p.stato}</span>
+								<h2 class:list={['mt-4 font-semibold tracking-tight', p.largo ? 'text-2xl' : 'text-xl']}>
+									<!-- Il link si estende su tutta la scheda grazie a ::after -->
+									<a href={`#${p.id}`} aria-haspopup="dialog" class="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-blue-400">
+										{p.titolo}
 									</a>
-								))}
+								</h2>
+								<p class="mt-3 mb-6 max-w-[60ch] leading-relaxed text-slate-300">{p.sintesi}</p>
+								<span class="mt-auto inline-flex items-center gap-2 text-sm font-semibold text-blue-400" aria-hidden="true">
+									Apri il progetto
+									<Icona tracciati={['M8 16 16 8', 'M9 8h7v7']} class="freccia h-4 w-4" />
+								</span>
 							</div>
-						)}
-					</article>
-				))
+						</article>
+					);
+				})
 			}
 		</section>
+
+		{progetti.map((p) => <FinestraProgetto progetto={p} />)}
 	</main>
 </Layout>
+
+<style>
+	.scheda :global(.freccia) {
+		transition: transform var(--durata-breve) var(--ease-uscita);
+	}
+	.scheda:hover :global(.freccia) {
+		transform: translate(2px, -2px);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.scheda :global(.freccia) {
+			transition: none;
+		}
+	}
+</style>
+
+<script>
+	// L'indirizzo decide quale finestra è aperta (/lavori#bussola): così i link diretti
+	// e il tasto Indietro del browser funzionano senza altro codice.
+	const finestre = [...document.querySelectorAll<HTMLDialogElement>('dialog.finestra')];
+	let apertaDaQui = false;
+
+	const sincronizza = () => {
+		const id = location.hash.slice(1);
+		for (const f of finestre) {
+			if (f.id === id && !f.open) {
+				f.showModal();
+				f.scrollTop = 0;
+			} else if (f.id !== id && f.open) {
+				f.close();
+			}
+		}
+	};
+
+	window.addEventListener('hashchange', (e) => {
+		apertaDaQui = location.hash !== '' && !new URL(e.oldURL).hash;
+		sincronizza();
+	});
+
+	for (const f of finestre) {
+		// Il clic sullo sfondo scuro arriva al <dialog>, quello sul contenuto al foglio interno
+		f.addEventListener('click', (e) => {
+			if (e.target === f) f.close();
+		});
+		f.addEventListener('close', () => {
+			if (location.hash === `#${f.id}`) {
+				if (apertaDaQui) history.back();
+				else history.replaceState(null, '', location.pathname);
+			}
+			document.querySelector<HTMLAnchorElement>(`.scheda a[href="#${f.id}"]`)?.focus({ preventScroll: true });
+		});
+	}
+
+	sincronizza();
+</script>

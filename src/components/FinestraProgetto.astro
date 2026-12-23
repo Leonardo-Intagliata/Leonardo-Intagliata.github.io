@@ -1,0 +1,162 @@
+---
+// Finestra di dettaglio di un progetto. Usa <dialog>: Esc, sfondo e focus li gestisce il browser.
+import { Image } from 'astro:assets';
+import Icona from './Icona.astro';
+import IllustrazioneProgetto from './IllustrazioneProgetto.astro';
+import { coloreStato, type Progetto } from '../data/progetti';
+
+interface Props {
+	progetto: Progetto;
+}
+const { progetto: p } = Astro.props;
+
+const Elenco = p.punti?.numerati ? 'ol' : 'ul';
+---
+
+<dialog id={p.id} class="finestra" aria-labelledby={`titolo-${p.id}`}>
+	<div class="foglio">
+		<header class="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-800 bg-slate-950 px-5 py-4 sm:px-8">
+			<div>
+				<span class:list={['inline-block rounded-full border px-3 py-0.5 text-sm font-medium', coloreStato[p.stato]]}>{p.stato}</span>
+				<h2 id={`titolo-${p.id}`} class="mt-2 text-xl leading-tight font-bold tracking-tight sm:text-2xl">{p.titolo}</h2>
+			</div>
+			<!-- Un form "dialog" chiude la finestra senza bisogno di JavaScript -->
+			<form method="dialog" class="chiudi">
+				<button
+					aria-label="Chiudi"
+					class="grid h-11 w-11 cursor-pointer place-items-center rounded-full border border-slate-700 text-slate-300 transition-colors hover:border-blue-400 hover:text-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400"
+				>
+					<Icona tracciati={['M6 6l12 12', 'M18 6 6 18']} class="h-5 w-5" />
+				</button>
+			</form>
+		</header>
+
+		<div class="px-5 py-6 sm:px-8 sm:py-8">
+			{
+				p.illustrazione && (
+					<figure class="mb-8">
+						<div class="overflow-hidden rounded-lg border border-slate-800">
+							<IllustrazioneProgetto tipo={p.illustrazione} />
+						</div>
+						<figcaption class="mt-2 text-sm text-slate-400">Illustrazione: non mostra dati reali del progetto.</figcaption>
+					</figure>
+				)
+			}
+
+			<div class="max-w-[65ch] space-y-4 leading-relaxed text-slate-300">
+				{p.racconto.map((t) => <p>{t}</p>)}
+			</div>
+
+			{
+				p.punti && (
+					<div class="mt-8">
+						<h3 class="font-semibold text-blue-300">{p.punti.titolo}</h3>
+						<Elenco class="mt-3 max-w-[65ch] divide-y divide-slate-800 border-y border-slate-800">
+							{p.punti.voci.map((v, i) => (
+								<li class:list={['py-3 leading-relaxed text-slate-300', p.punti!.numerati && 'grid grid-cols-[2rem_1fr]']}>
+									{p.punti!.numerati && <span class="pt-0.5 font-mono text-sm leading-relaxed text-blue-400" aria-hidden="true">{i + 1}</span>}
+									{v}
+								</li>
+							))}
+						</Elenco>
+					</div>
+				)
+			}
+
+			{
+				p.immagini && (
+					<div class="mt-8 grid items-start gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]">
+						<div class="grid gap-6 sm:last:col-span-2">
+							{p.immagini.filter((im) => !im.verticale).map((im) => (
+								<figure>
+									<Image src={im.src} alt={im.alt} widths={[480, 800, 1280]} sizes="(min-width: 640px) 560px, 90vw" class="h-auto w-full rounded-lg border border-slate-800" />
+									<figcaption class="mt-2 text-sm text-slate-400">{im.didascalia}</figcaption>
+								</figure>
+							))}
+						</div>
+						{p.immagini.filter((im) => im.verticale).map((im) => (
+							<figure class="max-w-56">
+								<Image src={im.src} alt={im.alt} widths={[224, 448]} sizes="224px" class="h-auto w-full rounded-lg border border-slate-800" />
+								<figcaption class="mt-2 text-sm text-slate-400">{im.didascalia}</figcaption>
+							</figure>
+						))}
+					</div>
+				)
+			}
+
+			<h3 class="mt-8 font-semibold text-blue-300">{p.stato === 'Privato' ? 'Ambito' : 'Tecnologie'}</h3>
+			<ul class="mt-3 flex flex-wrap gap-2">
+				{p.tecnologie.map((t) => <li class="rounded-md border border-slate-700 px-2.5 py-1 text-sm font-medium text-slate-200">{t}</li>)}
+			</ul>
+
+			{
+				p.link && (
+					<p class="mt-8 flex flex-wrap gap-3">
+						{p.link.map((l) => (
+							<a href={l.href} target="_blank" rel="noopener" class="inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-5 font-semibold text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+								{l.testo}
+							</a>
+						))}
+					</p>
+				)
+			}
+		</div>
+	</div>
+</dialog>
+
+<style>
+	.finestra {
+		margin: auto;
+		width: min(54rem, calc(100vw - 4rem));
+		max-width: none;
+		max-height: min(52rem, calc(100dvh - 4rem));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		border: 1px solid var(--color-slate-700);
+		border-radius: 1rem;
+		background: var(--color-slate-950);
+		color: var(--color-slate-100);
+	}
+	.finestra::backdrop {
+		background: rgb(2 6 23 / 0.8);
+	}
+	/* Apertura: solo opacità e spostamento, come nella pagina Tecnologie */
+	.finestra[open] {
+		animation: sali 300ms var(--ease-uscita);
+	}
+	.finestra[open]::backdrop {
+		animation: velo var(--durata-breve) ease-out;
+	}
+	@keyframes sali {
+		from {
+			opacity: 0;
+			transform: translateY(1.5rem);
+		}
+	}
+	@keyframes velo {
+		from {
+			opacity: 0;
+		}
+	}
+	/* Telefono: la finestra occupa tutto lo schermo */
+	@media (max-width: 639px) {
+		.finestra {
+			width: 100vw;
+			height: 100dvh;
+			max-height: none;
+			border: 0;
+			border-radius: 0;
+		}
+	}
+	/* La pagina sotto non scorre mentre una finestra è aperta */
+	:global(html:has(.finestra[open])) {
+		overflow: hidden;
+		scrollbar-gutter: stable;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.finestra[open],
+		.finestra[open]::backdrop {
+			animation: none;
+		}
+	}
+</style>
