@@ -10,6 +10,7 @@ interface Props {
 }
 const { progetto: p } = Astro.props;
 
+const soloOrizzontali = !p.immagini?.some((im) => im.verticale);
 const Elenco = p.punti?.numerati ? 'ol' : 'ul';
 ---
 
@@ -64,12 +65,19 @@ const Elenco = p.punti?.numerati ? 'ol' : 'ul';
 			}
 
 			{
+				p.notaImmagini && <p class="mt-8 max-w-[65ch] text-sm text-slate-400">{p.notaImmagini}</p>
+			}
+
+			{
 				p.immagini && (
 					<div class="mt-8 grid items-start gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]">
 						<div class="grid gap-6 sm:last:col-span-2">
 							{p.immagini.filter((im) => !im.verticale).map((im) => (
 								<figure>
-									<Image src={im.src} alt={im.alt} widths={[480, 800, 1280]} sizes="(min-width: 640px) 560px, 90vw" class="h-auto w-full rounded-lg border border-slate-800" />
+									<!-- Il link apre l'immagine intera: su telefono serve per ingrandire i testi -->
+									<a href={im.src.src} target="_blank" rel="noopener" class="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-400">
+										<Image src={im.src} alt={im.alt} widths={[480, 800, 1280, 1600]} sizes={soloOrizzontali ? '(min-width: 928px) 800px, 90vw' : '(min-width: 640px) 560px, 90vw'} class="h-auto w-full rounded-lg border border-slate-800" />
+									</a>
 									<figcaption class="mt-2 text-sm text-slate-400">{im.didascalia}</figcaption>
 								</figure>
 							))}

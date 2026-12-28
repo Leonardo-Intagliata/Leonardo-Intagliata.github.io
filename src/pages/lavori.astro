@@ -33,9 +33,9 @@ import { progetti, coloreStato } from '../data/progetti';
 							]}
 						>
 							{(copertina || p.illustrazione) && (
-								<div class:list={['aspect-[2/1] overflow-hidden border-slate-800', p.largo ? 'border-b md:order-last md:aspect-auto md:border-b-0 md:border-l' : 'border-b']}>
+								<div class:list={['relative aspect-[2/1] overflow-hidden border-slate-800', p.largo ? 'border-b md:order-last md:aspect-auto md:min-h-72 md:border-b-0 md:border-l' : 'border-b']}>
 									{copertina ? (
-										<Image src={copertina.src} alt="" widths={[480, 800, 1000]} sizes="(min-width: 768px) 500px, 95vw" class="h-full w-full object-cover object-left-top" />
+										<Image src={copertina.src} alt="" widths={[480, 800, 1000]} sizes="(min-width: 768px) 500px, 95vw" class="absolute inset-0 h-full w-full object-cover object-left-top" />
 									) : (
 										<IllustrazioneProgetto tipo={p.illustrazione!} />
 									)}

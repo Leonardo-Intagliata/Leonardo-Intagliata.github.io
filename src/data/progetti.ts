@@ -1,4 +1,8 @@
 import type { ImageMetadata } from 'astro';
+import bussolaRisposta from '../assets/lavori/bussola-risposta.webp';
+import bussolaRifiuto from '../assets/lavori/bussola-rifiuto.webp';
+import bussolaClaude from '../assets/lavori/bussola-claude.webp';
+import bussolaCollaudo from '../assets/lavori/bussola-collaudo.webp';
 import sitoHome from '../assets/lavori/sito-home.webp';
 import sitoTecnologie from '../assets/lavori/sito-tecnologie.webp';
 import sitoTelefono from '../assets/lavori/sito-telefono.webp';
@@ -16,8 +20,10 @@ export interface Progetto {
 	/** Elenco facoltativo dentro la finestra */
 	punti?: { titolo: string; voci: string[]; /** true se le voci sono passaggi in sequenza */ numerati?: boolean };
 	tecnologie: string[];
-	/** Screenshot veri: il primo fa anche da copertina della scheda */
+	/** La prima immagine non verticale fa anche da copertina della scheda */
 	immagini?: { src: ImageMetadata; alt: string; didascalia: string; verticale?: boolean }[];
+	/** Riga di precisazione mostrata sopra le immagini */
+	notaImmagini?: string;
 	/** Disegno illustrativo, per i progetti di cui non si mostrano schermate */
 	illustrazione?: 'mercati' | 'clienti';
 	link?: { testo: string; href: string }[];
@@ -29,13 +35,13 @@ export const progetti: Progetto[] = [
 	{
 		id: 'bussola',
 		titolo: 'Bussola · assistente documentale RAG',
-		stato: 'Fase finale',
+		stato: 'Completato',
 		sintesi:
 			"Risponde alle domande dei dipendenti di un'azienda usando solo i documenti interni, e indica sempre da dove arriva ogni informazione.",
 		racconto: [
 			"Nelle aziende le risposte spesso esistono già, sepolte tra procedure, manuali e policy. Bussola le recupera: si scrive una domanda in italiano e si riceve una risposta costruita soltanto sui documenti interni, con le fonti citate.",
 			"Per svilupparla ho usato un'azienda fittizia, Meridiana Componenti, con i suoi reparti e i suoi permessi. Su 40 domande di prova non ha mai mostrato un documento a chi non era autorizzato a leggerlo.",
-			"Il progetto è alle battute finali: ricerca, risposte con citazioni, permessi, server MCP e valutazione sono completi. Manca solo l'interfaccia web. Funziona in locale con Docker: ho scelto di non pubblicarla in cloud per evitare i costi di hosting.",
+			"La versione 0.6.0 è completa e si usa tramite API o da Claude Desktop, grazie al server MCP. Funziona in locale con Docker, con gli accorgimenti di un ambiente vero: HTTPS, identità da token firmato e un backup giornaliero ripristinato ogni volta per prova. Non l'ho pubblicata in cloud per evitare i costi di hosting.",
 		],
 		punti: {
 			titolo: 'Cosa succede a ogni domanda',
@@ -48,8 +54,30 @@ export const progetti: Progetto[] = [
 		},
 		tecnologie: ['Python', 'LangChain', 'FastAPI', 'PostgreSQL + pgvector', 'MCP', 'Ollama', 'Langflow', 'Docker'],
 		link: [{ testo: 'Codice su GitHub', href: 'https://github.com/Leonardo-Intagliata/bussola-rag' }],
-		// Quando ci sarà l'interfaccia web, aggiungi qui gli screenshot:
-		// immagini: [{ src: bussolaRisposta, alt: '...', didascalia: '...' }],
+		// Riproduzioni grafiche di risposte reali della versione 0.6.0 (28/12/2026)
+		immagini: [
+			{
+				src: bussolaRisposta,
+				alt: 'Domanda: come si gestisce una non conformità su un lotto in uscita? Bussola risponde con sei passaggi, dal blocco entro 1 ora alla notifica al cliente entro 48 ore, e cita la pagina 2 della procedura PQ-08.',
+				didascalia: 'Una risposta costruita sulla procedura PQ-08, con la pagina citata',
+			},
+			{
+				src: bussolaRifiuto,
+				alt: 'Richiesta API sul piano di capacità produttiva 2027, un documento riservato. Bussola risponde di non aver trovato informazioni nei documenti accessibili, non mostra fonti e indica di rivolgersi alla Produzione.',
+				didascalia: "Una domanda su un documento riservato: all'utente non arriva nulla, nemmeno il titolo",
+			},
+			{
+				src: bussolaClaude,
+				alt: 'In Claude Desktop, tramite lo strumento chiedi_a_bussola, la risposta sulle coppie di serraggio dei raccordi R-200: da 35 Nm per G 1/4 a 180 Nm per G 1, con le fonti.',
+				didascalia: 'La stessa Bussola usata da Claude Desktop tramite MCP',
+			},
+			{
+				src: bussolaCollaudo,
+				alt: 'Risultati di collaudo: 0 violazioni dei permessi, fonte giusta in 30 domande su 30, 35 risposte corrette su 40 e 5 incomplete, 297 test automatici.',
+				didascalia: 'I risultati dei test, compresi i limiti del modello locale',
+			},
+		],
+		notaImmagini: 'Riproduzioni grafiche di risposte reali della versione 0.6.0. Azienda e documenti sono fittizi.',
 		largo: true,
 	},
 	{

@@ -84,9 +84,8 @@ def ask(domanda: Domanda, utente = Depends(utente_corrente)):
 			},
 			{
 				nome: 'pytest',
-				testo: 'Test unitari e di integrazione: in Bussola 40 test verificano che ogni utente veda solo le fonti del proprio reparto.',
-				esempio: `uv run pytest -q
-40 passed`,
+				testo: 'Test unitari e di integrazione: in Bussola quasi 300 test girano in automatico su GitHub, mentre altri, sull’API avviata in Docker, controllano che ogni utente veda solo le fonti del proprio reparto.',
+				esempio: `uv run pytest -q -m "not integration"`,
 			},
 			{
 				nome: 'uv',
